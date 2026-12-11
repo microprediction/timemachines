@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>timemachines — literature</title>
+  <meta name="description" content="Recent papers on anomaly detection, calibration and forecasting, from paper.stream." />
+  <link rel="stylesheet" href="./academic.css" />
+  <style>
+    /* the paper.stream list (its classes: ps-list, ps-title, ps-authors, ps-date, ps-rating, ps-from), in this site's look */
+    .ps-list li { margin: 0 0 10px; }
+    .ps-authors, .ps-date, .ps-rating, .ps-from { color: var(--muted); font-size: 0.92rem; }
+    .ps-authors { display: block; }
+    .ps-date::after { content: " ·"; }
+    .ps-rating::before { content: "rating "; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/">timemachines</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/papers.html">Papers</a>
+        <a href="/literature.html">Literature</a>
+        <a href="https://skaters.microprediction.org/heritage.html">Heritage</a>
+        <a href="https://skaters.microprediction.org/">skaters</a>
+        <a href="https://github.com/microprediction/timemachines">GitHub</a>
+        <a href="https://pypi.org/project/timemachines/">PyPI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Literature</h1>
+    <p class="subtitle">Recent papers close to what timemachines does: anomaly detection, calibrated
+      p-values, conformal prediction and forecasting. Chosen and rated by
+      <a href="https://paper.stream/about/rankings/">paper.stream</a>, and refreshed as new papers arrive.</p>
+
+    <div data-paperstream="anomaly detection, calibration, conformal prediction, online learning, time series, streaming, p-values, forecasting" data-n="10" data-days="90"></div>
+    <script type="module" src="https://paper.stream/web/widget.js"></script>
+  </main>
+</body>
+</html>
