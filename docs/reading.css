@@ -1,0 +1,111 @@
+/* Supplement the shared academic styles. */
+.reading { max-width: 960px; }
+.links { display: flex; gap: .35rem 1.25rem; flex-wrap: wrap; font-size: .92rem; }
+.reading .subtitle { max-width: 76ch; font-size: 1rem; margin: .5rem 0 1.2rem; }
+.reading :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tools:not([hidden]) { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+.tools label { flex: 1 1 12rem; font-size: .83rem; font-weight: 600; min-width: 0; }
+.tools label:first-child { flex-grow: 1.55; }
+.reading :is(select, button, input) {
+  font: inherit; font-size: .92rem; font-weight: 400; color: inherit;
+  background: white; border: 1px solid #bdbcc7; border-radius: 5px; padding: .4rem .7rem;
+}
+.tools :is(select, input, button) { height: 2.5rem; }
+.tools :is(select, input) { display: block; margin-top: .16rem; width: 100%; }
+.reading button, .reading select { cursor: pointer; }
+.reading button:hover { background: var(--code-bg); }
+.reading button:disabled { opacity: .5; cursor: default; }
+#count { color: var(--muted); font-size: .85rem; margin: .8rem 0; }
+
+/* Schur's bibliography uses author-first entries with hanging indents. */
+.bibliography { max-width: 860px; line-height: 1.6; }
+.bib h2 { font-size: 1.02rem; margin: 1.4em 0 .4em; color: var(--header-bg); border: 0; padding: 0; }
+.bib ul { list-style: none; padding-left: 0; }
+.bib li { margin-bottom: 12px; padding-left: 1.2em; text-indent: -1.2em; }
+.bib li, .bib section, #top, #questions { scroll-margin-top: 7rem; }
+.bib li:target { background: #efedff; outline: 4px solid #efedff; }
+.bib small { display: none; white-space: nowrap; color: var(--muted); font-size: .8rem; }
+.bib details[open] ~ #papers small { display: inline; }
+.bib small button { background: transparent; padding: 0; border: 0; color: var(--accent); font: inherit; }
+.bib summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
+.bib .tools { margin: .6rem 0; }
+.bib .hint { font-size: .9rem; color: var(--muted); }
+
+/* Topic and link legends, followed by the pan and zoom surface. */
+.map { max-width: 1188px; }
+.map h1 { font-size: 1.95rem; }
+.map .legend { font-size: .84rem; display: flex; gap: .35rem 1.15rem; color: #373740; margin: .7rem 0; }
+.map .legend :is(button,span) { display: inline-flex; align-items: center; gap: 6px; }
+.map .legend button { font: inherit; background: none; border: none; padding: 0; }
+.map .legend button:hover, .map .legend [aria-pressed=true] { text-decoration: underline; text-underline-offset: 3px; }
+#subjects i { width: 11px; height: 11px; border-radius: 50%; }
+#relations i { width: 27px; border-top: 2px solid; }
+#relations .contrast { border-top-style: dotted; }
+#relations .question { border-top-style: dashed; }
+#graph { position: relative; border: 1px solid var(--border); background: #fdfdfc;
+  border-radius: 4px; margin: .9rem 0 1rem; overflow: hidden; }
+#network { display: block; width: 100%; aspect-ratio: 1140 / 810; user-select: none; touch-action: none; cursor: grab; }
+#network:active { cursor: grabbing; }
+#network a { cursor: pointer; }
+#network a:hover { text-decoration: none; }
+#network [data-edge] { cursor: help; }
+#network [data-paper]:is(:hover,:focus) circle:last-of-type { stroke: #252339; stroke-width: 2.5; }
+#network [data-edge]:is(:hover,:focus) line:first-child { stroke-width: 3.5; opacity: 1; }
+.zoom { position: absolute; left: .5rem; bottom: .5rem; display: flex; gap: 3px; }
+.zoom button { padding: 0 .3rem; min-width: 30px; min-height: 30px; font-size: .87rem; }
+#tooltip { position: absolute; z-index: 3; pointer-events: none; padding: .6rem .7rem;
+  border-radius: 4px; max-width: min(345px, 93%); color: white; background: #222236f5; font-size: .8rem; }
+.map .tools label:first-child { flex-grow: 2; }
+#questions { max-width: 82ch; }
+#questions li { margin-bottom: .8rem; }
+ul.journey li { padding-left: 1rem; border-left: 2px solid var(--ink); margin: .7rem 0; padding-bottom: .2rem; }
+ul.journey li::before, ul.journey li::after { display: none; }
+
+
+#route, .journey { max-width: 82ch; }
+#route p { margin: 1rem 0 1.4rem; }
+.journey { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.journey li { position: relative; margin: 0; padding: 0 0 1.15rem 2.75rem; }
+.journey li::before { counter-increment: step; content: counter(step); position: absolute;
+  left: 0; top: 0; color: white; text-align: center; line-height: 1.8rem; width: 1.8rem;
+  font-size: .92rem; background: var(--ink); border-radius: 50%; }
+.journey li:not(:last-child)::after { content: ""; position: absolute; left: calc(.9rem - 1px);
+  top: 1.8rem; bottom: 0; border-left: 2px solid #cbcbd6; }
+.journey a { color: var(--ink); }
+.journey p { margin: .3rem 0; font-size: .95rem; }
+.work p { margin: .48rem 0; font-size: .96rem; }
+.work .kicker { margin: 0; color: var(--ink); font-size: .85rem; font-weight: 600; }
+.work :is(h2,h3) { font-size: 1.13rem; margin: .18rem 0; padding: 0; line-height: 1.35; border: none; }
+.work :is(h2,h3) a { color: var(--text); }
+.work .meta { font-size: .87rem; color: var(--muted); }
+.links { margin-top: .7rem; align-items: center; }
+.links button { padding: 0; color: var(--accent); border: 0; background: none; }
+.links button:hover { text-decoration: underline; }
+dialog { width: min(38rem, 94vw); border: 0; border-top: .3rem solid var(--ink);
+  color: var(--text); padding: 1.35rem 1.55rem; border-radius: .4rem; max-height: 85dvh; }
+dialog::backdrop { background: #17163870; }
+dialog form { float: right; margin: 0 0 .55rem 1rem; }
+dialog form button { font-size: .84rem; padding: .2rem .5rem; }
+dialog h3 { margin: 1rem 0 .25rem; font-size: .95rem; }
+dialog ul { margin: 0; font-size: .92rem; }
+
+@media (max-width: 820px) {
+  .map .legend { gap: .3rem .9rem; }
+  .bib li, .bib section, #top, #questions { scroll-margin-top: 10rem; }
+  #network { height: 58vh; min-height: 360px; max-height: 610px; }
+}
+@media (max-width: 620px) {
+  .reading { padding: 0 16px 32px; margin-top: 18px; }
+  .reading h1 { font-size: 1.75rem; }
+  .tools label:first-child { flex-basis: 100%; }
+  .tools label { flex-basis: 8rem; }
+  .tools { gap: .45rem; }
+  .zoom button { min-width: 40px; min-height: 40px; }
+  dialog { padding: 1rem; }
+}
+@media print {
+  header.site-header, #search, .tools, .links, #count, .zoom, #tooltip, .bib small { display: none !important; }
+  .reading { padding: 0; margin: 0 auto; max-width: none; }
+  .bib h2 { break-after: avoid; }
+  .bib li, #graph, .journey li { break-inside: avoid; }
+}
