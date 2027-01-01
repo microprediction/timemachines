@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Literature map · Post-processing forecasts · timemachines</title>
-  <meta name="description" content="Explore forecast adjustment, calibration and anomaly detection. Follow a question across fields or browse papers by publication year within each topic." />
+  <title>Post-processing forecasts &mdash; Literature map &mdash; timemachines</title>
+  <meta name="description" content="Interactive research map of forecast post-processing, calibration and time-series anomaly detection." />
   <link rel="stylesheet" href="./academic.css" />
   <link rel="stylesheet" href="./reading.css" />
   <script defer src="./references.js"></script>
+  <script defer src="./network.js"></script>
   <script defer src="./reading.js"></script>
 </head>
 <body>
@@ -17,8 +18,9 @@
       <nav>
         <a href="/">Home</a>
         <a href="/papers.html">Papers</a>
-        <a href="/literature.html">Literature</a>
-        <a href="/map.html">Map</a>
+        <a href="/bibliography.html">Bibliography</a>
+        <a href="/map.html" aria-current="page">Literature map</a>
+        <a href="/literature.html">Guide</a>
         <a href="https://skaters.microprediction.org/heritage.html">Heritage</a>
         <a href="https://skaters.microprediction.org/">skaters</a>
         <a href="https://github.com/microprediction/timemachines">GitHub</a>
@@ -28,15 +30,24 @@
   </header>
 
   <main class="reading map">
-    <nav class="trail" aria-label="Literature">
-      <a href="./literature.html">Post-processing forecasts</a>
-      <a href="./bibliography.html">Annotated bibliography</a>
-      <a href="./postprocessing.bib" download>Download all BibTeX</a>
-    </nav>
-    <h1>Literature map</h1>
-    <p class="subtitle">Each row runs from earlier to later work at equal spacing. Hover over a paper to highlight others on the same reading paths. Open it for the argument and sources.</p>
-    <noscript><p>For the interactive index, enable JavaScript. The <a href="./literature.html">reading guide</a> and
-      <a href="./postprocessing.bib">full bibliography</a> are available without it.</p></noscript>
+    <h1>Post-processing forecasts</h1>
+    <p>Each dot is a paper. Its color identifies the subject. Select a paper to open it,
+      drag to rearrange, or hover over a line to read the connection.
+      Dashed red lines mark <a href="#questions">proposed research questions</a>.
+      The <a href="./bibliography.html">bibliography</a> gives the full references.</p>
+    <noscript><p>The interactive graph requires JavaScript.
+      The full bibliography is also available as <a href="./postprocessing.bib">BibTeX</a>.</p></noscript>
+    <div id="subjects" class="legend" aria-label="Highlight a subject"></div>
+    <div id="relations" class="legend" aria-label="Connection types"></div>
+    <div id="graph">
+      <svg id="network" viewBox="0 0 1140 810" aria-label="Papers connected by method, comparison and research question" role="group"></svg>
+      <div class="zoom" aria-label="Map controls">
+        <button type="button" id="plus" aria-label="Zoom in">+</button>
+        <button type="button" id="minus" aria-label="Zoom out">−</button>
+        <button type="button" id="home" aria-label="Reset positions and zoom">Fit</button>
+      </div>
+      <div id="tooltip" role="tooltip" hidden></div>
+    </div>
     <div class="tools" hidden>
       <label>Reading path<select id="filter"></select></label>
       <label>Search<input id="query" type="search" placeholder="Author, method or year" /></label>
@@ -45,7 +56,19 @@
     <p id="count" role="status"></p>
     <div id="route"></div>
     <div id="papers"></div>
+    <section id="questions">
+      <h2>Proposed research questions</h2>
+      <p>These comparisons would help distinguish the value of past errors from that of a fixed correction.
+        The connections on this map indicate shared ideas and differences in assumptions.
+        They do not imply that one paper cites another.</p>
+      <ol id="proposals"></ol>
+    </section>
     <dialog aria-labelledby="paper-title"><form method="dialog"><button aria-label="Close paper">Close ×</button></form><section></section></dialog>
   </main>
+
+  <footer>
+    <a href="https://github.com/microprediction/timemachines">Source</a> &middot;
+    Maintained by <a href="https://github.com/microprediction">Peter Cotton</a>.
+  </footer>
 </body>
 </html>

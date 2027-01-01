@@ -1,8 +1,6 @@
 /* Supplement the shared academic styles. */
 .reading { max-width: 960px; }
-.map { max-width: 1220px; }
-.trail, .links { display: flex; gap: .35rem 1.25rem; flex-wrap: wrap; font-size: .92rem; }
-.trail { margin-bottom: 1rem; }
+.links { display: flex; gap: .35rem 1.25rem; flex-wrap: wrap; font-size: .92rem; }
 .reading .subtitle { max-width: 76ch; font-size: 1rem; margin: .5rem 0 1.2rem; }
 .reading :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .tools:not([hidden]) { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
@@ -18,31 +16,52 @@
 .reading button:hover { background: var(--code-bg); }
 .reading button:disabled { opacity: .5; cursor: default; }
 #count { color: var(--muted); font-size: .85rem; margin: .8rem 0; }
-.strand { --ink: var(--accent-dark); }
-.map .strand { display: grid; grid-template-columns: 11.4rem 1fr;
-  border-top: 1px solid var(--border); align-items: center; padding: .21rem 0; }
-.map .strand h2 { font-size: .92rem; border: none; line-height: 1.25; margin: 0; padding: 0 .6rem 0 0; }
-.map .strand h2 a { color: var(--ink); }
-.track { display: flex; flex-wrap: wrap; }
-.track .dot {
-  position: relative; display: flex; flex: 1 1 5.6rem; flex-direction: column;
-  max-width: 10rem; text-align: center; padding: .13rem 0; isolation: isolate;
-  align-items: center; color: var(--text); font-size: .79rem; line-height: 1.3;
-  font-weight: 500; overflow-wrap: anywhere;
-}
-.dot span { max-width: 100%; }
-.dot time { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.dot i { background: var(--ink); border-radius: 50%; width: .74rem; height: .74rem;
-  margin: .24rem 0; box-shadow: 0 0 0 3px var(--bg); }
-.dot i::before { content: ""; position: absolute; left: 0; right: 0; height: 2px;
-  margin-top: calc(.37rem - 1px); background: var(--ink); opacity: .4; z-index: -1; }
-.dot:first-child i::before { left: 50%; }
-.dot:last-child i::before { right: 50%; }
-.dot.related i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.dot.related span, .dot.selected span { color: var(--ink); font-weight: 700; }
-.dot:hover, .dot:focus { text-decoration: none; color: var(--ink); }
-.dot:is(:hover, :focus-visible) i { transform: scale(1.4); }
-.dot:is(:hover, :focus-visible) span { text-decoration: underline; }
+
+/* Schur's bibliography uses author-first entries with hanging indents. */
+.bibliography { max-width: 860px; line-height: 1.6; }
+.bib h2 { font-size: 1.02rem; margin: 1.4em 0 .4em; color: var(--header-bg); border: 0; padding: 0; }
+.bib ul { list-style: none; padding-left: 0; }
+.bib li { margin-bottom: 12px; padding-left: 1.2em; text-indent: -1.2em; }
+.bib li, .bib section, #top, #questions { scroll-margin-top: 7rem; }
+.bib li:target { background: #efedff; outline: 4px solid #efedff; }
+.bib small { display: none; white-space: nowrap; color: var(--muted); font-size: .8rem; }
+.bib details[open] ~ #papers small { display: inline; }
+.bib small button { background: transparent; padding: 0; border: 0; color: var(--accent); font: inherit; }
+.bib summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
+.bib .tools { margin: .6rem 0; }
+.bib .hint { font-size: .9rem; color: var(--muted); }
+
+/* Topic and link legends, followed by the pan and zoom surface. */
+.map { max-width: 1188px; }
+.map h1 { font-size: 1.95rem; }
+.map .legend { font-size: .84rem; display: flex; gap: .35rem 1.15rem; color: #373740; margin: .7rem 0; }
+.map .legend :is(button,span) { display: inline-flex; align-items: center; gap: 6px; }
+.map .legend button { font: inherit; background: none; border: none; padding: 0; }
+.map .legend button:hover, .map .legend [aria-pressed=true] { text-decoration: underline; text-underline-offset: 3px; }
+#subjects i { width: 11px; height: 11px; border-radius: 50%; }
+#relations i { width: 27px; border-top: 2px solid; }
+#relations .contrast { border-top-style: dotted; }
+#relations .question { border-top-style: dashed; }
+#graph { position: relative; border: 1px solid var(--border); background: #fdfdfc;
+  border-radius: 4px; margin: .9rem 0 1rem; overflow: hidden; }
+#network { display: block; width: 100%; aspect-ratio: 1140 / 810; user-select: none; touch-action: none; cursor: grab; }
+#network:active { cursor: grabbing; }
+#network a { cursor: pointer; }
+#network a:hover { text-decoration: none; }
+#network [data-edge] { cursor: help; }
+#network [data-paper]:is(:hover,:focus) circle:last-of-type { stroke: #252339; stroke-width: 2.5; }
+#network [data-edge]:is(:hover,:focus) line:first-child { stroke-width: 3.5; opacity: 1; }
+.zoom { position: absolute; left: .5rem; bottom: .5rem; display: flex; gap: 3px; }
+.zoom button { padding: 0 .3rem; min-width: 30px; min-height: 30px; font-size: .87rem; }
+#tooltip { position: absolute; z-index: 3; pointer-events: none; padding: .6rem .7rem;
+  border-radius: 4px; max-width: min(345px, 93%); color: white; background: #222236f5; font-size: .8rem; }
+.map .tools label:first-child { flex-grow: 2; }
+#questions { max-width: 82ch; }
+#questions li { margin-bottom: .8rem; }
+ul.journey li { padding-left: 1rem; border-left: 2px solid var(--ink); margin: .7rem 0; padding-bottom: .2rem; }
+ul.journey li::before, ul.journey li::after { display: none; }
+
+
 #route, .journey { max-width: 82ch; }
 #route p { margin: 1rem 0 1.4rem; }
 .journey { list-style: none; counter-reset: step; margin: 0; padding: 0; }
@@ -54,11 +73,6 @@
   top: 1.8rem; bottom: 0; border-left: 2px solid #cbcbd6; }
 .journey a { color: var(--ink); }
 .journey p { margin: .3rem 0; font-size: .95rem; }
-.bibliography h2 { color: var(--ink); border-color: var(--ink); margin: 1.5em 0 .4em; }
-.bibliography .question { margin: .5rem 0 1rem; color: #43424d; }
-.bibliography article { border-top: 1px solid var(--border); padding: 1rem .5rem;
-  scroll-margin-top: 6rem; }
-.bibliography article:target { background: #f0eefb; border-left: 3px solid var(--ink); padding-left: 1rem; }
 .work p { margin: .48rem 0; font-size: .96rem; }
 .work .kicker { margin: 0; color: var(--ink); font-size: .85rem; font-weight: 600; }
 .work :is(h2,h3) { font-size: 1.13rem; margin: .18rem 0; padding: 0; line-height: 1.35; border: none; }
@@ -74,32 +88,24 @@ dialog form { float: right; margin: 0 0 .55rem 1rem; }
 dialog form button { font-size: .84rem; padding: .2rem .5rem; }
 dialog h3 { margin: 1rem 0 .25rem; font-size: .95rem; }
 dialog ul { margin: 0; font-size: .92rem; }
-@media (max-width: 1120px) {
-  .map .strand { display: block; padding: .45rem 0; }
-  .map .strand h2 { margin: 0 0 .25rem; }
-  .track .dot { flex-basis: 10%; max-width: 9rem; font-size: .75rem; }
-}
-@media (max-width: 920px) {
-  .track { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); row-gap: .4rem; }
-  .track .dot { font-size: .82rem; max-width: none; }
-  .bibliography article { scroll-margin-top: 9rem; }
+
+@media (max-width: 820px) {
+  .map .legend { gap: .3rem .9rem; }
+  .bib li, .bib section, #top, #questions { scroll-margin-top: 10rem; }
+  #network { height: 58vh; min-height: 360px; max-height: 610px; }
 }
 @media (max-width: 620px) {
   .reading { padding: 0 16px 32px; margin-top: 18px; }
   .reading h1 { font-size: 1.75rem; }
-  .trail { gap: .3rem .85rem; }
   .tools label:first-child { flex-basis: 100%; }
   .tools label { flex-basis: 8rem; }
   .tools { gap: .45rem; }
-  .track { grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .track .dot { font-size: .78rem; }
-  .bibliography article { padding: .85rem 0; }
-  .work h3 { font-size: 1.05rem; }
+  .zoom button { min-width: 40px; min-height: 40px; }
   dialog { padding: 1rem; }
 }
 @media print {
-  header.site-header, .trail, .tools, .links, #count { display: none !important; }
+  header.site-header, #search, .tools, .links, #count, .zoom, #tooltip, .bib small { display: none !important; }
   .reading { padding: 0; margin: 0 auto; max-width: none; }
-  .strand h2 { break-after: avoid; }
-  .map .strand, .bibliography article, .journey li { break-inside: avoid; }
+  .bib h2 { break-after: avoid; }
+  .bib li, #graph, .journey li { break-inside: avoid; }
 }

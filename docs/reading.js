@@ -1,22 +1,7 @@
-/* global papers, bibtex */
+/* global papers, topics, bibtex, createNetwork */
 'use strict';
 
-// A topic is a literature. A path is an editorial comparison across literatures.
-// The order in a path is a reading suggestion, not a claim that one work cites another.
-const topics = {
-  verify: ['Scoring forecasts', '#3449a0', 'How much room is there to improve? Compare the conditional law given the published forecast with the law given all the inputs a correction can use.'],
-  encompass: ['Forecast encompassing', '#664292', 'Can a rival improve the first forecast in combination? Specify the loss and the class of combinations before interpreting a test.'],
-  adjust: ['Forecast adjustment', '#994467', 'An analyst, local weather station or recent run of errors may supply a useful correction. Keep the original forecast for a paired test.'],
-  combine: ['Combination and coherence', '#a04726', 'Pooling uses several forecasts. Reconciliation adds constraints on their joint values. Both can operate on the outputs of separately owned models.'],
-  calibrate: ['Probability calibration', '#926008', 'A fixed transformation can correct the numerical meaning of a score. It cannot distinguish two cases that received the same score.'],
-  distribution: ['Predictive distributions', '#357043', 'Can a forecast archive supply an entire distribution, or adjust a distribution already on offer? Check both concentration and frequencies on new cases.'],
-  repair: ['Auditing and repair', '#007268', 'A subgroup auditor can return information lost at the forecast interface. Recheck earlier groups after a repair to an overlapping group.'],
-  conformal: ['Conformal prediction', '#196783', 'Specify whether coverage averages over a calibration sample, a population or a sequence. Compare the size and usefulness of sets under the same guarantee.'],
-  online: ['Sequential calibration', '#485498', 'Distinguish the ordering of successive errors from their pooled distribution. Both the cost of recalibration and the timing of the evaluation matter.'],
-  point: ['Point outliers', '#7b428e', 'Specify the reference population and the target. An unusual value, an unobserved error and a cause of failure require different evidence.'],
-  detect: ['Sequential alarms', '#a73c42', 'Will an alarm still help after several observations? Match the false-alarm constraint, persistence of the alternative and cost of delay to the decision.']
-};
-
+// A reading path suggests an order of study, not a chain of citations.
 const paths = {
   information: ['What did the other statistician know?',
     'Compare two forecasts, then condition on the first. An apparent advantage may disappear once the first forecast is recalibrated. Allen and colleagues quantify the information still available from an extra variable.',
@@ -77,6 +62,7 @@ const paths = {
     'siffer2017 hundman2018 lavin2015 kim2022 wu2023']
 };
 
+
 const $ = selector => document.querySelector(selector);
 const mapView = !!$('.map');
 const filter = $('#filter'), query = $('#query'), results = $('#papers'), dialog = $('dialog');
@@ -87,83 +73,65 @@ const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
   .replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/[\s–—-]+/g, '');
 const entries = papers.map(p => [p, normalize([...Object.values(p), topics[p.group][0]].join(' '))]);
 const pathsFor = p => Object.keys(paths).filter(k => paths[k][2].split(' ').includes(p.id));
+const network = mapView ? createNetwork(() => {
+  filter.value = query.value = '';
+  change();
+}) : null;
 let shown = [];
 
-function citation(p, popup) {
+function citation(p) {
   const authors = p.authors.split(' and ').map(esc).join(' · ');
   const venue = esc(p.venue) + (p.volume ? ' <b>' + p.volume + '</b>' : '')
     + (p.pages ? ', ' + esc(p.pages.replace(/--/g, '–')) : '');
-  const other = popup ? './bibliography.html#' + p.id : './map.html#' + p.id;
   const links = ['<a href="' + esc(p.url) + '">Source ↗</a>'];
   if (p.doi && !p.url.startsWith('https://doi.org/')) {
     links.push('<a href="https://doi.org/' + esc(encodeURI(p.doi)) + '">DOI</a>');
   }
   if (p.correction) links.push('<a href="https://doi.org/' + p.correction + '">Correction</a>');
-  links.push('<a href="' + other + '">' + (popup ? 'Bibliography' : 'Map') + '</a>');
-  const heading = popup ? '<h2 id="paper-title">' : '<h3>';
+  links.push('<a href="./bibliography.html#' + p.id + '">Bibliography</a>');
   return '<div class="work">' +
     '<p class="kicker">' + p.year + '  ·  ' + esc(p.short) + '</p>' +
-    heading + '<a href="' + esc(p.url) + '">' + esc(p.title) + '</a>' + (popup ? '</h2>' : '</h3>') +
+    '<h2 id="paper-title"><a href="' + esc(p.url) + '">' + esc(p.title) + '</a></h2>' +
     '<p class="meta">' + authors + '<br><i>' + venue + '</i></p>' +
     '<p>' + esc(p.note) + '</p>' +
     '<div class="links">' + links.join('') + '<button data-key="' + p.id + '">BibTeX ↓</button></div>' +
     '</div>';
 }
 
-function dot(p) {
-  const label = first(p);
-  return '<a class="dot" href="#' + p.id + '" aria-haspopup="dialog" title="' +
-    esc(p.short + ' · ' + p.title) + '" aria-label="' + esc(label + ' ' + p.year + ', ' + p.title) +
-    '"><time>' + p.year + '</time><i></i><span>' + esc(label) + '</span></a>';
-}
-
-// A second, cross-topic relation overlays the chronological rows. On touch
-// devices the same paths are listed by name inside the paper dialog.
-function highlight(dot) {
-  const p = dot && index.get(dot.hash.slice(1));
-  const ids = new Set(p ? pathsFor(p).flatMap(k => paths[k][2].split(' ')) : []);
-  for (const node of results.querySelectorAll('.dot')) {
-    node.classList.toggle('related', !!p && node !== dot && ids.has(node.hash.slice(1)));
-    node.classList.toggle('selected', node === dot);
-  }
-}
-
 function render() {
   const key = filter.value;
   const path = mapView && key ? paths[key] : null;
+  const topic = mapView ? network.topic() : key;
   const terms = query.value.trim().split(/\s+/).map(normalize);
-  const matches = new Set(entries.filter(([, text]) => terms.every(t => text.includes(t))).map(([p]) => p));
-  $('#route').innerHTML = path ? '<p>' + esc(path[1]) + '</p>' : '';
-  if (path) {
-    shown = path[2].split(' ').map(id => index.get(id)).filter(p => matches.has(p));
-    results.innerHTML = '<ol class="journey">' + shown.map(p =>
+  const matches = new Set(entries.filter(([p,text]) => (!topic || p.group === topic) &&
+    terms.every(t => text.includes(t))).map(([p]) => p));
+  shown = path ? path[2].split(' ').map(id => index.get(id)).filter(p => matches.has(p)) : Array.from(matches);
+  if (mapView) {
+    network.select(shown);
+    $('#route').innerHTML = path ? '<p>' + esc(path[1]) + '</p>' : '';
+    // Leave the network as the uncluttered default. A selection adds its reading list.
+    const list = path || topic || query.value.trim();
+    const tag = path ? 'ol' : 'ul';
+    results.innerHTML = list ? '<' + tag + ' class="journey">' + shown.map(p =>
       '<li style="--ink:' + topics[p.group][1] + '"><a href="#' + p.id + '" aria-haspopup="dialog">' +
       '<strong>' + esc(first(p)) + ' (' + p.year + ')</strong> · ' + esc(p.short) + '</a>' +
-      '<p>' + esc(p.note) + '</p></li>').join('') + '</ol>';
+      '<p>' + esc(p.note) + '</p></li>').join('') + '</' + tag + '>' : '';
   } else {
-    shown = papers.filter(p => (mapView || !key || p.group === key) && matches.has(p));
-    results.innerHTML = Object.entries(topics).map(([id, [label, ink, question]]) => {
-      const row = shown.filter(p => p.group === id);
-      if (!row.length) return '';
-      const body = mapView
-        ? '<h2><a href="./bibliography.html?topic=' + id + '">' + label + '</a></h2>' +
-          '<div class="track">' + row.map(dot).join('') + '</div>'
-        : '<h2>' + label + '</h2><p class="question">' + esc(question) + '</p>' +
-          row.map(p => '<article id="' + p.id + '">' + citation(p, false) + '</article>').join('');
-      return '<section class="strand" style="--ink:' + ink + '">' + body + '</section>';
-    }).join('');
+    const groups = new Set(shown.map(p => p.group));
+    for (const p of papers) document.getElementById(p.id).hidden = !matches.has(p);
+    for (const id of Object.keys(topics)) document.getElementById(id).hidden = !groups.has(id);
+    $('#save').disabled = !shown.length;
   }
   $('#count').textContent = shown.length ? shown.length + ' of ' + papers.length +
-    ' papers' + (mapView ? (path ? ' · Suggested reading order' : ' · Select a topic name for its bibliography') : '') :
+    ' papers' + (path ? ' · Suggested reading order' : '') :
     'No papers match. Try a shorter search or reset the filters.';
-  if (!mapView) $('#save').disabled = !shown.length;
 }
 
 function paperDialog(p) {
   const related = pathsFor(p).map(k =>
     '<li><a href="?path=' + k + '">' + esc(paths[k][0]) + '</a></li>').join('');
   dialog.style.setProperty('--ink', topics[p.group][1]);
-  dialog.querySelector('section').innerHTML = citation(p, true) +
+  dialog.querySelector('section').innerHTML = citation(p) +
     '<h3>Reading paths</h3><ul>' + related + '</ul>';
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -181,13 +149,16 @@ const param = mapView ? 'path' : 'topic';
 const choices = mapView ? paths : topics;
 filter.add(new Option(mapView ? 'All research areas' : 'All topics', ''));
 for (const [key, [label]] of Object.entries(choices)) filter.add(new Option(label, key));
-$('.tools').hidden = false;
+if (mapView) $('.tools').hidden = false;
+else $('#search').hidden = false;
 
 function restore() {
   const url = new URL(location.href);
   filter.value = url.searchParams.get(param) || '';
   if (filter.selectedIndex < 0) filter.value = '';
   query.value = url.searchParams.get('q') || '';
+  if (mapView && !filter.value) network.setTopic(url.searchParams.get('topic'));
+  if (!mapView && (filter.value || query.value)) $('#search').open = true;
   render();
   const p = index.get(url.hash.slice(1));
   if (mapView) {
@@ -205,24 +176,29 @@ function change() {
     if (value) url.searchParams.set(name, value);
     else url.searchParams.delete(name);
   }
+  if (mapView) {
+    if (network.topic()) url.searchParams.set('topic',network.topic());
+    else url.searchParams.delete('topic');
+  }
   history.replaceState(null, '', url);
   render();
 }
 
-filter.addEventListener('change', change);
+filter.addEventListener('change', () => {
+  network?.reset();
+  change();
+});
 query.addEventListener('input', change);
-$('#reset').addEventListener('click', () => { filter.value = query.value = ''; change(); });
+$('#reset').addEventListener('click', () => {
+  filter.value = query.value = '';
+  network?.reset();
+  change();
+});
 document.addEventListener('click', event => {
   const key = event.target.dataset.key;
   if (index.has(key)) download([index.get(key)]);
 });
 if (mapView) {
-  for (const type of ['mouseover', 'focusin']) {
-    results.addEventListener(type, event => highlight(event.target.closest('.dot')));
-  }
-  for (const type of ['mouseleave', 'focusout']) {
-    results.addEventListener(type, () => highlight(null));
-  }
   dialog.addEventListener('close', () => {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   });
@@ -235,4 +211,14 @@ if (mapView) {
 } else {
   $('#save').addEventListener('click', () => download(shown));
 }
+// History traversal can change the search or path without changing the hash.
+// Hash-only visits should keep the focused paper link in the document.
+window.addEventListener('popstate', () => {
+  const params = new URL(location.href).searchParams;
+  if ((params.get(param) || '') !== filter.value || (params.get('q') || '') !== query.value ||
+      (mapView && (params.get('topic') || '') !== network.topic())) {
+    network?.reset();
+    restore();
+  }
+});
 restore();

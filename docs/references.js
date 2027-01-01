@@ -1,7 +1,21 @@
 // Source for the map, annotated bibliography and BibTeX export.
 // Keep ids stable for inbound links. After editing, run from the repository root:
-// node docs/references.js > docs/postprocessing.bib
+// node docs/references.js --write
 'use strict';
+
+const topics = {
+  verify: ['Scoring forecasts', '#2e5799'],
+  encompass: ['Forecast encompassing', '#8550a2'],
+  adjust: ['Forecast adjustment', '#cb7414'],
+  combine: ['Combination and coherence', '#a54729'],
+  calibrate: ['Probability calibration', '#178478'],
+  distribution: ['Predictive distributions', '#4b8b34'],
+  repair: ['Auditing and repair', '#bf477d'],
+  conformal: ['Conformal prediction', '#207da3'],
+  online: ['Sequential calibration', '#635cc1'],
+  point: ['Point outliers', '#96721a'],
+  detect: ['Sequential alarms', '#b43232'],
+};
 
 const papers = [
 
@@ -19,6 +33,7 @@ const papers = [
     doi: "10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2",
     url: "https://journals.ametsoc.org/configurable/content/journals%24002fmwre%24002f78%24002f1%24002f1520-0493_1950_078_0001_vofeit_2_0_co_2.xml",
     short: "Probability scoring",
+    annotation: "Squared probability errors can distinguish two forecasters who always issue the same alarms.",
     note: "Brier scores a probability vector against the category that occurs by summing squared errors. A correction to a fixed event probability can be judged on the next outcome even when the alarm decision stays the same.",
   },
   {
@@ -34,6 +49,7 @@ const papers = [
     doi: "10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2",
     url: "https://journals.ametsoc.org/configurable/content/journals%24002fapme%24002f12%24002f4%24002f1520-0450_1973_012_0595_anvpot_2_0_co_2.xml",
     short: "Brier score decomposition",
+    annotation: "A constant base rate can have perfect reliability and zero resolution.",
     note: "Murphy partitions the Brier score into uncertainty, reliability and resolution. A constant base rate can be perfectly reliable while distinguishing none of the cases with different event frequencies.",
   },
   {
@@ -49,6 +65,7 @@ const papers = [
     doi: "10.2307/2987588",
     url: "https://doi.org/10.2307/2987588",
     short: "Forecast sufficiency",
+    annotation: "Forecast sufficiency is expressed in terms of whether one forecast can reproduce the other by randomization.",
     note: "DeGroot and Fienberg relate refinement of calibrated forecasts to sufficiency in the comparison of statistical experiments. The comparison asks whether randomizing one forecast can reproduce the joint distribution of another forecast and the outcome.",
   },
   {
@@ -64,6 +81,7 @@ const papers = [
     doi: "10.1198/016214506000001437",
     url: "https://doi.org/10.1198/016214506000001437",
     short: "Proper scoring rules",
+    annotation: "A strictly proper score uniquely rewards the true predictive distribution in expectation.",
     note: "A strictly proper score makes the true predictive law the unique optimal report in expectation. Comparing the base and corrected distributions under a common score rewards the entire predictive distribution even when the chosen alarm never changes.",
   },
   {
@@ -79,6 +97,7 @@ const papers = [
     doi: "10.1002/qj.456",
     url: "https://arxiv.org/pdf/0806.0813",
     short: "Reliability and resolution",
+    annotation: "Pooling distinct probabilities can sacrifice resolution even as it improves reliability.",
     note: "For finite outcomes Bröcker separates the reliability penalty from the resolution attainable with the information in a forecast. Relabeling forecast probabilities can repair poor calibration, while merging distinguishable cases can cost resolution.",
   },
   {
@@ -94,6 +113,7 @@ const papers = [
     doi: "10.1214/13-AOAS709",
     url: "https://arxiv.org/pdf/1404.7653",
     short: "Value of information",
+    annotation: "Under strictly proper scoring, extra information improves ideal forecasts exactly when it changes the conditional law with positive probability.",
     note: "Corollary 4 shows that extra information strictly improves the ideal expected score under a strictly proper rule exactly when it changes the conditional law with positive probability. Corollary 2 gives the narrower test for a single target such as a quantile.",
   },
   {
@@ -109,6 +129,7 @@ const papers = [
     doi: "10.1111/rssb.12154",
     url: "https://arxiv.org/pdf/1503.08195",
     short: "Elementary quantile scores",
+    annotation: "Weighting decision thresholds differently can reverse the ranking of two quantile forecasts.",
     note: "The authors represent consistent quantile losses as mixtures of elementary losses at individual thresholds. If two forecasts trade places across thresholds, changing the weights can change which forecast wins.",
   },
   {
@@ -124,6 +145,7 @@ const papers = [
     doi: "10.1214/17-EJS1244",
     url: "https://arxiv.org/pdf/1505.05314",
     short: "Forecast cross-calibration",
+    annotation: "Cross-calibration asks whether the first probability remains correct after conditioning on a rival forecast.",
     note: "For binary outcomes the question is whether the event frequency conditional on both forecasts agrees with the first probability. Comparing that frequency with the one conditional on the first forecast alone separates the second forecast’s information from ordinary recalibration.",
   },
   {
@@ -140,6 +162,7 @@ const papers = [
     url: "https://empslocal.ex.ac.uk/people/staff/fk206/papers/QJRMS_23a.pdf",
     correction: "10.1002/qj.4565",
     short: "Conditional score decomposition",
+    annotation: "Conditional resolution measures what a variable such as season explains among cases receiving the same forecast.",
     note: "The resolution of a state conditional on the forecast measures how much additional variation a variable such as season explains among cases receiving the same forecast. Section 2 discusses screening predictors for post-processing, with a correction to equation (7) in the erratum.",
   },
 
@@ -156,6 +179,7 @@ const papers = [
     pages: "375--389",
     url: "https://fairmodel.econ.yale.edu/rayfair/pdf/1990a.pdf",
     short: "Incremental forecast information",
+    annotation: "Regressing growth on two competing forecasts tests what each contributes after allowing for the other.",
     note: "Regressing realized growth on two forecasts tests whether each contributes information conditional on the other. For a proposed adjustment, the same regression can use the original forecast and the size of the revision as its two predictors.",
   },
   {
@@ -171,6 +195,7 @@ const papers = [
     doi: "10.1111/0034-6527.00363",
     url: "https://rady.ucsd.edu/_files/faculty-research/timmermann/forecast-rationality.pdf",
     short: "Asymmetric loss",
+    annotation: "Unequal costs of overprediction and underprediction change the assessment of G7 budget deficit forecasts.",
     note: "The authors estimate which members of a family of loss functions could rationalize a sequence of forecasts without observing the underlying model. Allowing unequal costs for positive and negative errors changes conclusions about the rationality of G7 budget deficit forecasts.",
   },
   {
@@ -186,6 +211,7 @@ const papers = [
     doi: "10.1198/073500105000000018",
     url: "https://doi.org/10.1198/073500105000000018",
     short: "Quantile encompassing",
+    annotation: "Quantile encompassing tests whether including a rival forecast can reduce out-of-sample quantile loss.",
     note: "The test asks whether combining a conditional quantile forecast with a rival can reduce out-of-sample quantile loss. The authors account for estimation uncertainty and apply the test to four value-at-risk models.",
   },
   {
@@ -201,6 +227,7 @@ const papers = [
     doi: "10.1111/j.1468-0262.2006.00718.x",
     url: "https://doi.org/10.1111/j.1468-0262.2006.00718.x",
     short: "Conditional predictive ability",
+    annotation: "Information available at forecast time may predict which of two methods will incur the smaller loss on average.",
     note: "The authors test whether information available when a forecast is issued predicts the loss difference between two forecasting methods. Their selection rule gives a way to decide when to apply a correction whose average benefit may conceal large differences across conditions.",
   },
   {
@@ -216,6 +243,7 @@ const papers = [
     doi: "10.1198/016214506000001176",
     url: "https://public.econ.duke.edu/~ap172/Patton_Timmermann_JASA_2007.pdf",
     short: "Unknown forecast loss",
+    annotation: "Federal Reserve growth forecasts appear consistent with a higher cost of overprediction during slow growth.",
     note: "Restrictions on the data process let the authors test forecast optimality when the forecaster's loss is unknown. Federal Reserve growth forecasts fail their test with loss depending only on forecast errors but are consistent with particularly costly overprediction during slow growth.",
   },
   {
@@ -231,6 +259,7 @@ const papers = [
     doi: "10.1080/07350015.2012.634337",
     url: "https://doi.org/10.1080/07350015.2012.634337",
     short: "Forecast revision tests",
+    annotation: "Under squared loss, rational forecasts imply unit coefficients on the initial forecast and successive revisions for the same outcome.",
     note: "The authors regress the eventual outcome on an early forecast and successive revisions for that same target. Under squared error loss, rational forecasts imply a zero intercept and unit weights, giving a direct test of whether to rescale the revisions.",
   },
   {
@@ -246,6 +275,7 @@ const papers = [
     doi: "10.1016/j.ijforecast.2023.12.007",
     url: "https://doi.org/10.1016/j.ijforecast.2023.12.007",
     short: "Density encompassing",
+    annotation: "Two survey histograms can be equally accurate on average yet improve on one another when pooled.",
     note: "The authors distinguish equal average accuracy from the question of whether pooling two survey histograms improves on one alone under quadratic or ranked probability scores. Their simulations examine the reliability of both tests when few forecasts are available for evaluation.",
   },
 
@@ -262,6 +292,7 @@ const papers = [
     pages: "3--46",
     url: "https://www.nber.org/system/files/chapters/c1214/c1214.pdf",
     short: "Linear forecast correction",
+    annotation: "A zero intercept and unit slope in the population regression rule out gains from affine correction under squared loss.",
     note: "Regressing outcomes on point forecasts separates mean and slope errors from the residual error. An intercept of zero and slope of one rule out a population gain from an affine adjustment under squared loss, leaving nonlinear corrections open.",
   },
   {
@@ -277,6 +308,7 @@ const papers = [
     doi: "10.1175/1520-0450(1972)011<1203:TUOMOS>2.0.CO;2",
     url: "https://vlab.noaa.gov/documents/6609493/8231727/Glahn_1972.pdf",
     short: "Model output statistics",
+    annotation: "Regressions on archived model output and initial observations yield local forecasts of precipitation and surface wind.",
     note: "The authors fit regressions linking archived numerical model forecasts and initial observations to subsequent local weather. Independent verification covers several targets, including precipitation probability and surface wind, that a dynamical model may leave to a second stage.",
   },
   {
@@ -292,6 +324,7 @@ const papers = [
     doi: "10.1002/(SICI)1099-1255(199609)11:5<475::AID-JAE409>3.0.CO;2-9",
     url: "https://ora.ox.ac.uk/objects/uuid%3A0eb816e5-340f-4090-ac05-26b287c239e4/files/m21eb616fbee115e0b56b056680472709",
     short: "Intercept correction",
+    annotation: "After a structural break, correcting the intercept can reduce persistent bias while increasing forecast error variance.",
     note: "The authors study adjustments to forecasts from equilibrium correction models after structural breaks. An intercept correction can reduce persistent bias at the expense of higher forecast error variance.",
   },
   {
@@ -307,6 +340,7 @@ const papers = [
     doi: "10.1175/MWR2904.1",
     url: "https://sites.stat.washington.edu/raftery/Research/PDF/gneiting2005.pdf",
     short: "Ensemble postprocessing",
+    annotation: "Correcting bias alone worsened the pressure forecasts. Calibrating both location and spread lowered the score from 1.61 to 1.39.",
     note: "A sliding training window fits the mean and variance of a Gaussian predictive distribution to weather ensemble output. For sea level pressure, Table 5 reports CRPS of 1.61 for the raw ensemble, 1.66 after bias correction and 1.39 after joint calibration of location and spread.",
   },
   {
@@ -322,6 +356,7 @@ const papers = [
     doi: "10.1016/j.ijforecast.2008.11.010",
     url: "https://doi.org/10.1016/j.ijforecast.2008.11.010",
     short: "Judgmental overrides",
+    annotation: "Small adjustments by demand planners often reduced accuracy, and upward revisions helped less often than downward ones.",
     note: "The study compares more than 60,000 system forecasts and outcomes at four companies to assess adjustments by demand planners. Accuracy improved on average in three companies, although small changes often hurt and upward revisions helped less often than downward ones.",
   },
   {
@@ -337,6 +372,7 @@ const papers = [
     doi: "10.1002/qj.4844",
     url: "https://rmets.onlinelibrary.wiley.com/doi/10.1002/qj.4844",
     short: "Autoregressive error correction",
+    annotation: "Modeling past standardized errors improved seasonal temperature forecast CRPS by roughly 4% at 24 hours and 1% at 120 hours.",
     note: "The authors fit an autoregression to standardized errors from a seasonal temperature postprocessor. Relative to the seasonal model, the reported improvement in the continuous ranked probability score fell from about 4% at 24 hours to about 1% at 120 hours.",
   },
   {
@@ -352,6 +388,7 @@ const papers = [
     doi: "10.1016/j.ijforecast.2024.07.006",
     url: "https://doi.org/10.1016/j.ijforecast.2024.07.006",
     short: "Forecast value added",
+    annotation: "Across six studies, planners’ adjustments typically improved accuracy and bias for just over half the products.",
     note: "A common evaluation of roughly 147,000 forecasts from six studies measures what planners add to system forecasts. Adjustments typically improved accuracy and bias for just over half the products, with substantial variation across datasets.",
   },
 
@@ -369,6 +406,7 @@ const papers = [
     doi: "10.1057/jors.1969.103",
     url: "https://doi.org/10.1057/jors.1969.103",
     short: "Forecast combination",
+    annotation: "Weights estimated from past errors can give a combined passenger forecast lower mean squared error than either component.",
     note: "Past errors determine the weights assigned to two sets of airline passenger forecasts. The combined forecast can have a lower mean squared error than either constituent.",
   },
   {
@@ -384,6 +422,7 @@ const papers = [
     doi: "10.1016/S0893-6080(05)80023-1",
     url: "https://doi.org/10.1016/S0893-6080(05)80023-1",
     short: "Stacked generalization",
+    annotation: "Stacking learns from predictions on cases omitted when fitting the underlying models.",
     note: "A second learner maps predictions on cases omitted from the base learners' training sets to the observed outcomes. It can learn to correct the errors of one model or to combine several models.",
   },
   {
@@ -399,6 +438,7 @@ const papers = [
     doi: "10.1007/BF00117832",
     url: "https://doi.org/10.1007/BF00117832",
     short: "Nonnegative stacking",
+    annotation: "Nonnegative least squares on cross-validated predictions determines how much weight each regression receives.",
     note: "Breiman fits nonnegative least squares weights to cross-validated predictions. The paper tests this approach on trees of different sizes and in a simulation combining subset and ridge regressions.",
   },
   {
@@ -414,6 +454,7 @@ const papers = [
     doi: "10.1016/j.csda.2011.03.006",
     url: "https://doi.org/10.1016/j.csda.2011.03.006",
     short: "Hierarchical reconciliation",
+    annotation: "Reconciliation uses forecasts at every level of a hierarchy while ensuring that components add to totals.",
     note: "Regression reconciles separate forecasts made at every level of a hierarchy so that components add to totals. The authors compare the procedure with top-down and bottom-up forecasting in simulations and apply it to Australian tourism demand.",
   },
   {
@@ -429,6 +470,7 @@ const papers = [
     doi: "10.1080/01621459.2018.1448825",
     url: "https://doi.org/10.1080/01621459.2018.1448825",
     short: "MinT reconciliation",
+    annotation: "Given unbiased forecasts and the error covariance, MinT minimizes total error variance among linear unbiased reconciliations.",
     note: "MinT uses the covariance of base forecast errors to reconcile forecasts across a hierarchy or overlapping groups. Under unbiasedness the resulting linear reconciliation minimizes the sum of error variances, and practical implementation requires estimating that covariance.",
   },
   {
@@ -444,6 +486,7 @@ const papers = [
     doi: "10.1016/j.ejor.2022.07.040",
     url: "https://doi.org/10.1016/j.ejor.2022.07.040",
     short: "Probabilistic reconciliation",
+    annotation: "Reconciliation can change the support of a predictive distribution and invalidate comparisons by log score.",
     note: "The authors reconcile predictive distributions under linear constraints and fit weights using the energy or variogram score. They show why the log score can fail as a proper comparison between forecasts supported on different spaces before and after reconciliation.",
   },
 
@@ -458,6 +501,7 @@ const papers = [
     venue: "Microsoft Research manuscript",
     url: "https://home.cs.colorado.edu/~mozer/Teaching/syllabi/6622/papers/Platt1999.pdf",
     short: "Platt scaling",
+    annotation: "An increasing sigmoid fitted to held-out margins can change log loss while preserving the inspection ranking.",
     note: "A two-parameter sigmoid fitted to held-out or cross-validated margins converts a sparse support vector machine into a probability forecaster. An increasing fit can change log loss while preserving the list of cases selected for a fixed number of inspections.",
   },
   {
@@ -472,6 +516,7 @@ const papers = [
     doi: "10.1145/775047.775151",
     url: "https://www.cs.columbia.edu/~djhsu/ML/handouts/zadrozny2002kdd.pdf",
     short: "Isotonic calibration",
+    annotation: "Isotonic regression pools adjacent scores whose event frequencies violate the assumed ordering, sometimes tying previously distinct cases.",
     note: "Isotonic regression pools adjacent scores whose observed event rates violate the assumed ordering, then the method combines calibrated binary probabilities for multiclass prediction. Pooling can tie cases that the original scores ranked separately.",
   },
   {
@@ -486,6 +531,7 @@ const papers = [
     doi: "10.1145/1102351.1102430",
     url: "https://www.cs.cornell.edu/~alexn/papers/calibration.icml05.crc.rev3.pdf",
     short: "Calibration sample size",
+    annotation: "With fewer than 1,000 calibration cases, sigmoid fitting generally beat isotonic regression on the boosted models and support vector machines.",
     note: "The authors vary the number of labeled cases used to fit sigmoid and isotonic corrections across classifiers. On their boosted models and support vector machines, the sigmoid generally performed better below 1,000 calibration cases and the two methods converged in performance at larger sizes.",
   },
   {
@@ -501,6 +547,7 @@ const papers = [
     pages: "1321--1330",
     url: "https://proceedings.mlr.press/v70/guo17a.html",
     short: "Temperature scaling",
+    annotation: "A single positive temperature fitted on validation data can improve confidence calibration without changing the predicted class.",
     note: "The authors fit a single positive temperature on validation data and divide all class logits by it before applying softmax. This often improved confidence calibration in their experiments while leaving the predicted class of every example unchanged.",
   },
   {
@@ -516,6 +563,7 @@ const papers = [
     pages: "623--631",
     url: "https://proceedings.mlr.press/v54/kull17a.html",
     short: "Beta calibration",
+    annotation: "Beta calibration includes the identity map, allowing a fitted correction to leave the original probabilities unchanged.",
     note: "Beta calibration fits a logistic model to the logarithms of a probability and its complement. The family includes the identity map, so leaving a sound probability unchanged is an available fit, though finite calibration data can still favor an inferior map.",
   },
   {
@@ -529,6 +577,7 @@ const papers = [
     volume: "32",
     url: "https://proceedings.neurips.cc/paper/2019/hash/f8c0c968632845cd133308b1a494967f-Abstract.html",
     short: "Scaling and binning",
+    annotation: "Fitting a parametric correction before binning can reduce the sample size needed to calibrate probabilities.",
     note: "The authors first fit a parametric correction and then bin its outputs to obtain a finite set of reported probabilities. Their sample bounds show how this can reduce the data needed for calibration compared with estimating event rates directly in every bin.",
   },
   {
@@ -543,6 +592,7 @@ const papers = [
     doi: "10.52202/075280-3154",
     url: "https://proceedings.neurips.cc/paper_files/paper/2023/hash/e4165c96702bac5f4962b70f3cf2f136-Abstract-Conference.html",
     short: "Post-processing gap",
+    annotation: "The post-processing gap measures how much a specified class of remappings of a forecast can reduce expected loss.",
     note: "The post-processing gap measures how much a function of the reported probability alone can reduce expected squared loss. Restricting the adjustment (new probability minus old) to be 1-Lipschitz bounds this gain between squared smooth calibration error and twice smooth calibration error.",
   },
   {
@@ -558,6 +608,7 @@ const papers = [
     pages: "378--381",
     url: "https://proceedings.mlr.press/v329/manokhin26a.html",
     short: "Calibration can hurt",
+    annotation: "Across 3,150 tabular runs, Platt scaling improved log loss in 49.8% and isotonic regression in 43.7%.",
     note: "The authors tested calibration methods on 21 classifiers and 30 binary tabular tasks with five folds each. Platt scaling reduced log loss in 49.8% of runs and isotonic regression in 43.7%, illustrating the value of retaining the original scores as a benchmark.",
   },
 
@@ -575,6 +626,7 @@ const papers = [
     doi: "10.1111/j.1467-9868.2007.00587.x",
     url: "https://doi.org/10.1111/j.1467-9868.2007.00587.x",
     short: "Calibration and sharpness",
+    annotation: "Always issuing the unconditional distribution can yield a uniform pooled probability integral transform while ignoring predictive information.",
     note: "The authors distinguish several senses of calibration and advocate sharp forecasts subject to calibration. A forecaster that always issues the unconditional distribution can pass a pooled probability integral transform check while ignoring useful information.",
   },
   {
@@ -590,6 +642,7 @@ const papers = [
     doi: "10.1214/13-EJS823",
     url: "https://arxiv.org/abs/1106.1638",
     short: "Distribution pooling",
+    annotation: "Pooling disagreeing forecasts can produce excessive dispersion even when each distribution is ideal given its own information.",
     note: "Even individually ideal component distributions can give an overdispersed linear pool when they disagree. A beta transformation of the pooled distribution function can adjust dispersion separately from the choice of weights.",
   },
   {
@@ -605,6 +658,7 @@ const papers = [
     pages: "2796--2804",
     url: "https://proceedings.mlr.press/v80/kuleshov18a.html",
     short: "Quantile recalibration",
+    annotation: "One monotone recalibration can correct average quantile coverage while leaving opposite errors in two subgroups.",
     note: "The authors learn a monotone map from nominal probabilities to empirical frequencies on calibration data. One map pooled over cases can correct average quantile coverage even when two subpopulations still have opposite errors.",
   },
   {
@@ -620,6 +674,7 @@ const papers = [
     pages: "5897--5906",
     url: "https://proceedings.mlr.press/v97/song19a.html",
     short: "Distribution calibration",
+    annotation: "Distribution calibration compares each issued distribution with the outcome law among cases receiving that forecast.",
     note: "Distribution calibration requires the outcome law among cases receiving a given predictive distribution to agree with that distribution. The proposed recalibrator can therefore treat forecasts with different shapes differently even at the same nominal quantile.",
   },
   {
@@ -635,6 +690,7 @@ const papers = [
     doi: "10.1111/rssb.12450",
     url: "https://academic.oup.com/jrsssb/article/83/5/963/7056107",
     short: "Ordered predictive laws",
+    annotation: "Stochastic ordering of inputs lets isotonic regression estimate predictive distributions without choosing a parametric family.",
     note: "Isotonic distributional regression fits conditional distributions subject to stochastic ordering of the inputs. The order lets a second statistician turn ensemble forecasts into predictive laws without committing to a parametric family.",
   },
   {
@@ -650,6 +706,7 @@ const papers = [
     doi: "10.1371/journal.pcbi.1010771",
     url: "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1010771",
     short: "PIT recalibration",
+    annotation: "The authors distinguish in-sample recalibration of forecast distributions from its performance on 27 FluSight forecasters.",
     note: "The authors use the distribution of past probability integral transforms to recalibrate predictive distributions without access to model internals. Their improvement guarantee applies in sample, and they separately evaluate the method on 27 FluSight forecasters.",
   },
   {
@@ -665,6 +722,7 @@ const papers = [
     doi: "10.1137/22M1541915",
     url: "https://arxiv.org/abs/2212.08376",
     short: "Uncertainty from points",
+    annotation: "EasyUQ estimates ordered predictive distributions from archived point forecasts and their outcomes.",
     note: "EasyUQ pairs past scalar forecasts with outcomes and fits an ordered family of predictive distributions. A frozen point predictor can thus supply a new probabilistic product, with resolution limited by what its scalar output distinguishes.",
   },
 
@@ -682,6 +740,7 @@ const papers = [
     pages: "1939--1948",
     url: "https://proceedings.mlr.press/v80/hebert-johnson18a.html",
     short: "Subgroup multicalibration",
+    annotation: "Correcting probabilities in one subgroup can move cases between score bands in another, requiring a fresh audit.",
     note: "The algorithm corrects predicted rates within a score band when observed frequencies disagree on an identifiable subgroup. It repeats the audit because a correction can change which cases fall in a band for another overlapping group.",
   },
   {
@@ -696,6 +755,7 @@ const papers = [
     doi: "10.1145/3306618.3314287",
     url: "https://www.cs.cornell.edu/~mpkim/pubs/multiaccuracy.pdf",
     short: "Residual auditing",
+    annotation: "Predictable residuals identify subgroups where an auditor can correct a classifier using labeled examples.",
     note: "An auditor uses labeled examples to find subgroups with predictable residuals and iteratively adjust a black-box classifier. The guarantee depends on the groups the auditor can identify, so the choice of features determines which errors it can repair.",
   },
   {
@@ -710,6 +770,7 @@ const papers = [
     doi: "10.1145/3406325.3451064",
     url: "https://www.cs.cornell.edu/~mpkim/pubs/OI.pdf",
     short: "Outcome indistinguishability",
+    annotation: "A test distinguishing observed labels from labels simulated under the forecast supplies a direction for correcting the probabilities.",
     note: "An auditor tries to distinguish real outcomes from outcomes sampled using the current predicted probabilities. A successful test supplies a direction for correcting those probabilities, and the guarantee depends on which tests the auditor can run.",
   },
   {
@@ -724,6 +785,7 @@ const papers = [
     pages: "22313--22324",
     url: "https://proceedings.neurips.cc/paper/2021/hash/bbc92a647199b832ec90d7cf57074e9e-Abstract.html",
     short: "Decision calibration",
+    annotation: "Bounding the number of actions makes decision calibration feasible even with many outcome classes.",
     note: "A recalibrator adjusts class probabilities so that downstream decision makers can estimate their average losses from the predictions. Bounding the number of available actions makes this guarantee feasible even with many classes.",
   },
   {
@@ -738,6 +800,7 @@ const papers = [
     doi: "10.1145/3531146.3533172",
     url: "https://www.cis.upenn.edu/~mkearns/biasbounties.pdf",
     short: "Subgroup patches",
+    annotation: "Replacing a predictor on one subgroup requires checking whether earlier repairs still benefit overlapping groups.",
     note: "An auditor submits a subgroup and a predictor that improves on the deployed model there. Routing that group to the new predictor lowers overall error, and a repair procedure checks earlier groups for harm from overlapping patches.",
   },
   {
@@ -753,6 +816,7 @@ const papers = [
     doi: "10.4230/LIPIcs.ITCS.2022.79",
     url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2022.79",
     short: "Loss-specific decisions",
+    annotation: "A multicalibrated prediction can support decisions under many convex losses without refitting the model for each user.",
     note: "Once a user specifies a loss, a scalar transformation converts a multicalibrated prediction into a decision without fresh training data. For convex losses satisfying the stated regularity conditions, the resulting risk competes with the best predictor in the comparison class.",
   },
   {
@@ -768,6 +832,7 @@ const papers = [
     pages: "11459--11492",
     url: "https://proceedings.mlr.press/v202/globus-harris23a.html",
     short: "Regression boosting",
+    annotation: "Repeated regression within sets of equal predictions connects multicalibration to optimality under squared loss.",
     note: "The algorithm fits a separate regression within each set of cases sharing the current prediction and repeats the partition after updating. A weak learning condition characterizes when multicalibration against the chosen regressors implies Bayes optimality under squared loss.",
   },
   {
@@ -784,6 +849,7 @@ const papers = [
     doi: "10.4230/LIPIcs.FORC.2025.22",
     url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FORC.2025.22",
     short: "Predicting model loss",
+    annotation: "A model that predicts squared loss more accurately than the forecast’s own estimate can expose a calibration error.",
     note: "For a binary forecast p the model estimates its own squared loss as p(1−p). A second predictor beating that estimate in mean square before the label arrives exposes a calibration error relative to the information it uses.",
   },
 
@@ -801,6 +867,7 @@ const papers = [
     doi: "10.1080/01621459.2017.1307116",
     url: "https://www.stat.cmu.edu/~ryantibs/papers/conformal-jasa.pdf",
     short: "Split conformal intervals",
+    annotation: "Under exchangeability, a held-out residual quantile gives finite-sample marginal coverage even for a misspecified regression.",
     note: "Split conformal regression fits a predictor on one sample and uses an order statistic of absolute residuals on a second sample to set the interval radius. Exchangeability gives finite-sample marginal coverage even with a misspecified regression model.",
   },
   {
@@ -814,6 +881,7 @@ const papers = [
     volume: "32",
     url: "https://proceedings.neurips.cc/paper_files/paper/2019/hash/5103c3584b063c431bd1268e9b5e76fb-Abstract.html",
     short: "Conformalized quantiles",
+    annotation: "Fitted quantiles determine local interval widths, while a common endpoint correction supplies marginal coverage under exchangeability.",
     note: "Two fitted conditional quantiles supply an interval of varying width, and a calibration sample supplies a common correction to the two endpoints. Exchangeability guarantees marginal coverage while the quantile models govern how well widths adapt to local noise.",
   },
   {
@@ -827,6 +895,7 @@ const papers = [
     volume: "32",
     url: "https://proceedings.neurips.cc/paper_files/paper/2019/hash/8fb21ee7a2207526da55a679f0332de2-Abstract.html",
     short: "Covariate shift",
+    annotation: "Weighted conformal coverage under covariate shift requires a stable conditional response law and density ratios known up to scale.",
     note: "Weighted conformal prediction uses the test-to-training covariate density ratio to change the influence of calibration cases. The covariate shift guarantee assumes a common conditional response law and known weights up to scale, so estimating the ratio introduces an additional source of error.",
   },
   {
@@ -842,6 +911,7 @@ const papers = [
     pages: "84--99",
     url: "https://proceedings.mlr.press/v128/vovk20a.html",
     short: "Conformal calibrators",
+    annotation: "Under iid sampling, appending each labeled case yields independent uniform randomized transforms, while reusing a fixed sample can induce dependence.",
     note: "A split conformal calibrator ranks the outputs of an existing predictive distribution against calibration cases to produce a randomized distribution. Under independent identically distributed sampling, appending each new labeled case gives independent uniform probability integral transforms, whereas a reused fixed calibration sample can induce dependence.",
   },
   {
@@ -857,6 +927,7 @@ const papers = [
     doi: "10.1093/imaiai/iaaa017",
     url: "https://www.stat.cmu.edu/~ryantibs/papers/limits.pdf",
     short: "Conditional coverage limits",
+    annotation: "With nonatomic covariates, demanding coverage on every sufficiently large subgroup imposes a lower bound on expected interval length.",
     note: "The authors ask for coverage on every covariate subset with probability above a fixed threshold. Under a nonatomic covariate law they derive an expected-length lower bound matching a simple conservative construction, motivating guarantees for restricted classes of subgroups.",
   },
   {
@@ -870,6 +941,7 @@ const papers = [
     volume: "34",
     url: "https://proceedings.neurips.cc/paper/2021/hash/0d441de75945e5acbc865406fc9a2559-Abstract.html",
     short: "Adaptive conformal inference",
+    annotation: "Feedback from misses controls long-run error frequency while leaving interval width and the timing of misses unconstrained.",
     note: "After each outcome the wrapper adjusts its nominal error level using the difference between the target and the observed miss indicator. The update controls long-run miss frequency under arbitrary shifts while leaving interval width and the timing of misses unconstrained by that guarantee.",
   },
   {
@@ -885,6 +957,7 @@ const papers = [
     pages: "11559--11569",
     url: "https://proceedings.mlr.press/v139/xu21h.html",
     short: "EnbPI intervals",
+    annotation: "EnbPI updates out-of-bag residuals sequentially, with approximate coverage under assumptions on mixing and prediction accuracy.",
     note: "EnbPI reuses out-of-bag residuals from a bootstrap ensemble and updates its residual sample as new observations arrive. The approximate marginal coverage bound for dependent errors requires conditions on mixing and prediction accuracy.",
   },
   {
@@ -900,6 +973,7 @@ const papers = [
     doi: "10.1214/23-AOS2276",
     url: "https://www.stat.cmu.edu/~ryantibs/papers/nexcp.pdf",
     short: "Beyond exchangeability",
+    annotation: "Coverage shortfall depends on how much swapping calibration and test observations changes the joint law in total variation.",
     note: "Prespecified weights control the influence of older observations, and randomization accommodates fitting algorithms that depend on data order. The authors bound the coverage shortfall using total variation distances between the data law and laws obtained by swapping calibration and test observations.",
   },
 
@@ -917,6 +991,7 @@ const papers = [
     doi: "10.1080/01621459.1982.10477856",
     url: "https://doi.org/10.1080/01621459.1982.10477856",
     short: "Sequential calibration",
+    annotation: "Under a coherent Bayesian model, assigned probabilities agree with long-run event frequencies on sufficiently repeated trials.",
     note: "A coherent Bayesian expects long-run event frequencies to agree with the assigned probabilities under the Bayesian model. An external evaluator can check the same frequencies on the realized stream, subject to enough repetitions.",
   },
   {
@@ -932,6 +1007,7 @@ const papers = [
     doi: "10.2307/2527341",
     url: "https://users.ssc.wisc.edu/~behansen/718/Christoffersen1998.pdf",
     short: "Conditional interval coverage",
+    annotation: "An interval can achieve its nominal coverage while consecutive misses remain statistically dependent.",
     note: "Christoffersen tests interval coverage and serial independence of the hit sequence separately and jointly. A wrapper can meet the overall miss rate while leaving clusters of misses that the independence test can detect.",
   },
   {
@@ -947,6 +1023,7 @@ const papers = [
     doi: "10.2307/2527342",
     url: "https://archive.nyu.edu/bitstream/2451/14779/1/SOR-98-6.pdf",
     short: "Density forecast diagnostics",
+    annotation: "Correct continuous one-step conditional forecasts yield probability integral transforms that are both uniform and independent.",
     note: "Correct continuous one-step conditional forecasts produce independent uniform probability integral transforms. A postprocessor can flatten the histogram while leaving dependence in the sequence, so the authors check both properties.",
   },
   {
@@ -962,6 +1039,7 @@ const papers = [
     doi: "10.1093/biomet/85.2.379",
     url: "https://doi.org/10.1093/biomet/85.2.379",
     short: "Randomised calibration",
+    annotation: "Randomization permits asymptotic calibration against any fixed binary sequence, limiting what calibration alone establishes.",
     note: "A randomized forecaster can achieve asymptotic calibration against arbitrary fixed binary sequences. Calibration alone therefore gives little evidence that a wrapper has learned a useful predictive relationship.",
   },
   {
@@ -978,6 +1056,7 @@ const papers = [
     url: "https://doi.org/10.1093/biomet/asab047",
     correction: "10.1093/biomet/asac043",
     short: "Sequential score comparison",
+    annotation: "Sequential tests compare conditional forecast scores, with a correction to the running p-value for horizons beyond one step.",
     note: "The authors use e-values to test conditional score dominance between competing probability forecasts as observations arrive. Their correction restricts the original running p-value to one-step forecasts and gives a replacement for longer horizons.",
   },
   {
@@ -993,6 +1072,7 @@ const papers = [
     pages: "4690--4698",
     url: "https://proceedings.mlr.press/v238/okoroafor24a.html",
     short: "Approachability and recalibration",
+    annotation: "Online recalibration trades off calibration error against excess loss relative to the original predictor.",
     note: "The authors use Blackwell approachability to recalibrate a stream of probabilities while controlling regret against the original predictor. A tuning parameter trades off calibration error and excess loss, so both quantities belong in a comparison.",
   },
   {
@@ -1008,6 +1088,7 @@ const papers = [
     pages: "933--958",
     url: "https://proceedings.mlr.press/v286/deshpande25a.html",
     short: "Online distribution recalibration",
+    annotation: "For bounded outcomes, online distribution recalibration controls both calibration error and average excess CRPS over the supplied forecast.",
     note: "The authors use online calibration subroutines to adjust a sequence of predictive distributions for regression. For bounded outcomes their guarantee controls calibration error and average excess continuous ranked probability score relative to a supplied forecaster.",
   },
 
@@ -1025,6 +1106,7 @@ const papers = [
     doi: "10.1111/j.2517-6161.1972.tb00912.x",
     url: "https://doi.org/10.1111/j.2517-6161.1972.tb00912.x",
     short: "Observation or innovation",
+    annotation: "Later readings can distinguish a recording error from a disturbance that propagates through the series.",
     note: "A disturbance confined to one recorded value has different consequences from a disturbance propagated through the series. Later readings can help distinguish the two, so a retrospective diagnosis enjoys an advantage over an immediate flag.",
   },
   {
@@ -1040,6 +1122,7 @@ const papers = [
     doi: "10.1093/biomet/75.4.651",
     url: "https://doi.org/10.1093/biomet/75.4.651",
     short: "Latent error probabilities",
+    annotation: "A posterior probability can quantify an extreme latent error even after the associated observation is known.",
     note: "The authors use the posterior probability that an unobserved error is extreme to flag observations in regression. Conditioning on the observation makes sense because the error remains unknown, and the answer depends on the assumed error model.",
   },
   {
@@ -1055,6 +1138,7 @@ const papers = [
     doi: "10.1080/01621459.1993.10594321",
     url: "https://doi.org/10.1080/01621459.1993.10594321",
     short: "Joint model fitting",
+    annotation: "Joint estimation accounts for outliers that distort the fitted model used to flag them.",
     note: "Outliers can distort the parameter estimates that a residual screen relies on. Iterating between the two estimation tasks supplies a concrete alternative to treating the fitted model as fixed.",
   },
   {
@@ -1070,6 +1154,7 @@ const papers = [
     doi: "10.1080/01621459.1993.10476339",
     url: "https://doi.org/10.1080/01621459.1993.10476339",
     short: "Model-relative outlier regions",
+    annotation: "The model for good observations defines an outlier region whose estimation under contamination can suffer masking and swamping.",
     note: "An outlier belongs to a specified region under a model for good observations. Identifying the region from contaminated data raises questions about masking and swamping that remain even after its nominal probability has been fixed.",
   },
   {
@@ -1082,6 +1167,7 @@ const papers = [
     venue: "arXiv:1607.01152",
     url: "https://arxiv.org/abs/1607.01152",
     short: "Excess mass curves",
+    annotation: "Mass–volume and excess mass criteria evaluate a ranking through the probability and volume of its upper level sets.",
     note: "Mass–volume and excess mass criteria evaluate a ranking by comparing the probability and volume of its upper level sets. Estimating volume in high dimension is difficult, motivating evaluation on subsets of features.",
   },
   {
@@ -1097,6 +1183,7 @@ const papers = [
     doi: "10.3390/e23121690",
     url: "https://www.mdpi.com/1099-4300/23/12/1690",
     short: "Dependence on coordinates",
+    annotation: "An invertible change of coordinates can reverse density rankings even when the model is exact.",
     note: "An invertible change of representation can reorder points by density through its Jacobian. An exact density estimate still leaves the evaluator responsible for specifying what makes one region more suspicious than another.",
   },
   {
@@ -1112,6 +1199,7 @@ const papers = [
     pages: "2357--2369",
     url: "https://proceedings.mlr.press/v162/budhathoki22a.html",
     short: "Causal attribution",
+    annotation: "A structural causal model apportions an observed outlier score among upstream variables.",
     note: "Given an anomalous target, the authors apportion its outlier score among upstream variables using a structural causal model. Detecting a surprising reading alone cannot identify which mechanism deserves the attribution.",
   },
   {
@@ -1127,6 +1215,7 @@ const papers = [
     doi: "10.1287/opre.2020.0365",
     url: "https://purehost.bath.ac.uk/ws/files/333660941/LevelSets_OR.pdf#page=16",
     short: "Scoring level sets",
+    annotation: "Given a density cutoff and reference measure, volume and misses suffice to score a proposed level set.",
     note: "Section 4.2.1 gives a score for a reported density level set using its volume and whether the observation falls inside it. The evaluator must fix the density level and reference measure, while the forecaster can submit just the region.",
   },
   {
@@ -1139,6 +1228,7 @@ const papers = [
     venue: "arXiv:2603.09318",
     url: "https://arxiv.org/abs/2603.09318",
     short: "Surprisal tail probabilities",
+    annotation: "Calibrating negative log density against past values can identify unusual observations between modes.",
     note: "The authors calibrate negative log density against its observed distribution, empirically or by fitting its upper tail. This can flag gaps between modes, with the flag interpreted relative to the chosen representation and reference sample.",
   },
 
@@ -1156,6 +1246,7 @@ const papers = [
     doi: "10.1093/biomet/41.1-2.100",
     url: "https://doi.org/10.1093/biomet/41.1-2.100",
     short: "Cumulative sums",
+    annotation: "A cumulative sum lets consecutive moderate deviations trigger an alarm that no single reading would warrant.",
     note: "Page accumulates deviations and restarts the sum when evidence dissipates. The same new reading can trigger action after a run of moderate deviations and pass uneventfully after a quiet spell.",
   },
   {
@@ -1171,6 +1262,7 @@ const papers = [
     doi: "10.1214/aos/1176350164",
     url: "https://www.ssp.ece.upatras.gr/moustakides/downloads/journals/seq1986.pdf",
     short: "Minimax detection delay",
+    annotation: "CUSUM minimizes Lorden’s delay for specified independent pre-change and post-change laws at a prescribed mean time to false alarm.",
     note: "For independent observations with specified pre-change and post-change laws, CUSUM minimizes Lorden’s worst conditional detection delay subject to a mean run length constraint. That optimality depends on the persistent change model and the particular delay criterion.",
   },
   {
@@ -1186,6 +1278,7 @@ const papers = [
     doi: "10.1080/07474946.2014.916927",
     url: "https://arxiv.org/abs/1401.3408",
     short: "Immediate detection",
+    annotation: "When only immediate detection earns credit, thresholding the current likelihood ratio can be optimal.",
     note: "The paper replaces a delay penalty by a probability of detecting a change promptly. In several one-observation formulations the optimal test thresholds the current likelihood ratio, giving an explicit case where accumulated evidence is dispensable.",
   },
   {
@@ -1200,6 +1293,7 @@ const papers = [
     doi: "10.1109/ICMLA.2015.141",
     url: "https://arxiv.org/abs/1510.03336",
     short: "Early alarm rewards",
+    annotation: "The Numenta benchmark rewards early warnings within labeled windows and penalizes false alarms according to specified costs.",
     note: "NAB scores the timing of alarms relative to labeled windows and penalizes false alarms. Changing the window boundaries or the relative costs can change the ranking, so these choices form part of the detection problem.",
   },
   {
@@ -1214,6 +1308,7 @@ const papers = [
     doi: "10.1145/3097983.3098144",
     url: "https://kdd.org/kdd2017/papers/view/anomaly-detection-in-streams-with-extreme-value-theory",
     short: "Streaming extreme thresholds",
+    annotation: "SPOT estimates extreme quantiles from threshold exceedances, and DSPOT adds a moving baseline to accommodate drift.",
     note: "SPOT estimates an extreme quantile using peaks over a threshold, and DSPOT adds a moving baseline for drift. A risk level under the fitted tail model still needs verification against subsequent exceedances on the stream.",
   },
   {
@@ -1228,6 +1323,7 @@ const papers = [
     doi: "10.1145/3219819.3219845",
     url: "https://arxiv.org/abs/1802.04431",
     short: "Telemetry error thresholds",
+    annotation: "A separate procedure smooths spacecraft forecast errors, adapts alarm thresholds and prunes candidate anomalies.",
     note: "A recurrent network predicts telemetry, then a separate procedure smooths errors, selects dynamic thresholds and prunes candidate anomalies. Comparing those stages on the same stored forecast errors isolates what the alarm logic contributes.",
   },
   {
@@ -1243,6 +1339,7 @@ const papers = [
     doi: "10.1609/aaai.v36i7.20680",
     url: "https://cdn.aaai.org/ojs/20680/20680-13-24693-1-2-20220628.pdf",
     short: "Point adjustment bias",
+    annotation: "Crediting an entire anomalous segment after one hit can make even random scores look competitive.",
     note: "Point adjustment credits an entire anomalous segment after a single hit. The authors show that even random scores can look competitive under this convention and examine evaluation without it.",
   },
   {
@@ -1258,6 +1355,7 @@ const papers = [
     doi: "10.1109/TKDE.2021.3112126",
     url: "https://ieeexplore.ieee.org/document/9537291/",
     short: "Benchmark construction",
+    annotation: "Positional biases in anomaly benchmarks can reward a detector that merely knows where the test series ends.",
     note: "The authors document trivial examples, labeling errors and positional biases in widely used anomaly benchmarks. A rule that knows where the test segment ends can exploit the benchmark without learning anything about normal operation.",
   },
 ];
@@ -1283,6 +1381,46 @@ function bibtex(list) {
   }).join('\n\n') + '\n';
 }
 
+
+// Keep the citations readable without JavaScript and reuse the record ids
+// for links from papers, the map, and individual BibTeX exports.
+function bibliography() {
+  const html = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const lines = [];
+  for (const [group, [name]] of Object.entries(topics)) {
+    lines.push('        <section id="' + group + '">', '          <h2>' + html(name) + '</h2>', '          <ul>');
+    for (const p of papers.filter(item => item.group === group)) {
+      const authors = p.authors.split(' and ');
+      const last = authors.pop();
+      const byline = authors.length ? authors.join(', ') + (authors.length > 1 ? ',' : '') + ' and ' + last : last;
+      const venue = p.venue + (p.volume ? ' ' + p.volume : '') + (p.pages ? ', ' + p.pages.replace(/--/g, '–') : '');
+      const title = p.title + (/[?!.]$/.test(p.title) ? '' : '.');
+      lines.push('            <li id="' + p.id + '">',
+        '              ' + html(byline) + ' (' + p.year + ').',
+        '              <a href="' + html(p.url) + '"><em>' + html(title) + '</em></a>',
+        '              ' + html(venue) + '.' + (p.correction ? ' <a href="https://doi.org/' + html(p.correction) + '">Correction</a>.' : ''),
+        '              <em>' + html(p.annotation) + '</em>',
+        '              <small><a href="./map.html#' + p.id + '">Map</a> · <button type="button" data-key="' + p.id + '">BibTeX</button></small>',
+        '            </li>');
+    }
+    lines.push('          </ul>', '        </section>', '');
+  }
+  return lines.join('\n');
+}
+
 if (typeof module !== 'undefined' && require.main === module) {
-  process.stdout.write(bibtex(papers));
+  if (process.argv.includes('--write')) {
+    const fs = require('node:fs');
+    const file = __dirname + '/bibliography.html';
+    const page = fs.readFileSync(file, 'utf8');
+    const start = '      <div id="papers">\n';
+    const end = '      </div>\n      <!-- End bibliography -->';
+    const a = page.indexOf(start), b = page.indexOf(end);
+    if (a < 0 || b <= a) throw Error('Missing bibliography markers');
+    fs.writeFileSync(file, page.slice(0, a + start.length) + bibliography() + page.slice(b));
+    fs.writeFileSync(__dirname + '/postprocessing.bib', bibtex(papers));
+  } else {
+    process.stdout.write(bibtex(papers));
+  }
 }
