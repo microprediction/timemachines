@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Literature map · Post-processing forecasts · timemachines</title>
+  <meta name="description" content="Explore forecast adjustment, calibration and anomaly detection. Follow a question across fields or browse papers by publication year within each topic." />
+  <link rel="stylesheet" href="./academic.css" />
+  <link rel="stylesheet" href="./reading.css" />
+  <script defer src="./references.js"></script>
+  <script defer src="./reading.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/">timemachines</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/papers.html">Papers</a>
+        <a href="/literature.html">Literature</a>
+        <a href="/map.html">Map</a>
+        <a href="https://skaters.microprediction.org/heritage.html">Heritage</a>
+        <a href="https://skaters.microprediction.org/">skaters</a>
+        <a href="https://github.com/microprediction/timemachines">GitHub</a>
+        <a href="https://pypi.org/project/timemachines/">PyPI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="reading map">
+    <nav class="trail" aria-label="Literature">
+      <a href="./literature.html">Post-processing forecasts</a>
+      <a href="./bibliography.html">Annotated bibliography</a>
+      <a href="./postprocessing.bib" download>Download all BibTeX</a>
+    </nav>
+    <h1>Literature map</h1>
+    <p class="subtitle">Each row runs from earlier to later work at equal spacing. Hover over a paper to highlight others on the same reading paths. Open it for the argument and sources.</p>
+    <noscript><p>For the interactive index, enable JavaScript. The <a href="./literature.html">reading guide</a> and
+      <a href="./postprocessing.bib">full bibliography</a> are available without it.</p></noscript>
+    <div class="tools" hidden>
+      <label>Reading path<select id="filter"></select></label>
+      <label>Search<input id="query" type="search" placeholder="Author, method or year" /></label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p id="count" role="status"></p>
+    <div id="route"></div>
+    <div id="papers"></div>
+    <dialog aria-labelledby="paper-title"><form method="dialog"><button aria-label="Close paper">Close ×</button></form><section></section></dialog>
+  </main>
+</body>
+</html>

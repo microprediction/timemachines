@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>timemachines — literature</title>
-  <meta name="description" content="Recent papers on anomaly detection, calibration and forecasting, from paper.stream." />
+  <meta name="description" content="A guide to forecast post-processing, calibration and time-series anomaly detection, with an annotated bibliography, literature map and recent papers." />
   <link rel="stylesheet" href="./academic.css" />
   <style>
     /* the paper.stream list (its classes: ps-list, ps-title, ps-authors, ps-date, ps-rating, ps-from), in this site's look */
@@ -13,6 +13,19 @@
     .ps-authors { display: block; }
     .ps-date::after { content: " ·"; }
     .ps-rating::before { content: "rating "; }
+    summary { color: var(--accent-dark); cursor: pointer; }
+    details { border-left: 3px solid var(--border); padding: .4rem 1rem; }
+    .equation { font: 1.12rem/1.5 Georgia, serif; }
+    #recent { scroll-margin-top: 9rem; }
+    .tests :is(td, th) { vertical-align: top; padding: .65rem; }
+    .tests tbody th { background: transparent; width: 20%; }
+    @media (max-width: 640px) {
+      .tests, .tests :is(tbody, tr, td, th) { display: block; }
+      .tests thead { display: none; }
+      .tests tbody th { width: auto; background: var(--code-bg); }
+      .tests td { border: none; padding: .35rem 0; }
+      .tests td:last-child { margin-bottom: .8rem; }
+    }
   </style>
 </head>
 <body>
@@ -23,6 +36,7 @@
         <a href="/">Home</a>
         <a href="/papers.html">Papers</a>
         <a href="/literature.html">Literature</a>
+        <a href="/map.html">Map</a>
         <a href="https://skaters.microprediction.org/heritage.html">Heritage</a>
         <a href="https://skaters.microprediction.org/">skaters</a>
         <a href="https://github.com/microprediction/timemachines">GitHub</a>
@@ -32,7 +46,109 @@
   </header>
 
   <main>
-    <h1>Literature</h1>
+    <h1>Post-processing forecasts</h1>
+    <p class="subtitle">What does one statistician know that the other did not?</p>
+    <nav class="btn-row" aria-label="Literature">
+      <a class="btn" href="./map.html">Literature map</a>
+      <a class="btn secondary" href="./bibliography.html">Annotated bibliography</a>
+      <a class="btn secondary" href="./postprocessing.bib" download>BibTeX ↓</a>
+      <a class="btn secondary" href="#recent">Recent papers</a>
+    </nav>
+
+    <p>One statistician supplies a probability. A second proposes to revise it, put an interval
+      around a prediction or ring an alarm. Before hiring the second statistician, ask four questions.</p>
+    <ol>
+      <li>What must be reported, and which observations are available when the report is due?</li>
+      <li>What can the second statistician use beyond the issued forecast? Could a fixed change
+        of scale do as well?</li>
+      <li>How would a useless rule pass the proposed test? What would it cost on fresh data?</li>
+      <li>Could identical current inputs call for different answers after different histories?
+        If so, who should keep the history?</li>
+    </ol>
+
+    <h2>Three ways to improve on one per cent</h2>
+    <p>Suppose the same probability, 1%, arrives every morning. In the first series the event
+      occurs independently with probability 2%. Change the number once. In the second series it
+      occurs independently with probability 2% on Mondays and 1/120 on each other day. The weekly average
+      is right. Give the second statistician a calendar.</p>
+    <p>In the third series the probability is ½ after an occurrence and 1/198 otherwise.
+      In stationarity the event has unconditional probability 1%. Every fixed
+      remapping of 1% is either useless or harmful under squared error. Yesterday’s outcome,
+      a single bit, is worth keeping.</p>
+
+    <details>
+      <summary>What is the bit worth?</summary>
+      <p>Write <var>Y</var> for the indicator, <var>q</var> for the issued probability and
+        <var>S</var> for additional information available before the outcome. Let
+        <var>m</var> = E[<var>Y</var> | <var>q</var>] and <var>v</var> = E[<var>Y</var> | <var>q</var>, <var>S</var>].
+        For a revision <var>r</var>(<var>q</var>, <var>S</var>), twice applying the conditional
+        mean identity gives</p>
+      <p class="equation">E[(Y − q)² − (Y − r)²] = E[(q − m)²] + E[(v − m)²] − E[(v − r)²].</p>
+      <p>The first term pays for correcting the scale, the second for using extra information.
+        The last charges for missing the best revision. In the third series the bit reduces
+        expected loss by 0.01 × 0.99 × (½ − 1/198)², about 0.00243, almost a quarter
+        of the original 0.0099. In the first series estimating the new probability from
+        <var>n</var> independent observations gives a net gain of 0.0001 − 0.0196/<var>n</var>.
+        It takes 197 observations to turn a profit in expectation.</p>
+      <p>See <a href="./bibliography.html#murphy1973">Murphy</a> for reliability and resolution,
+        <a href="./bibliography.html#allen2023">Allen, Ferro and Kwasniok</a> for the resolution
+        of an additional variable conditional on the forecast, and
+        <a href="./bibliography.html#blasiok2023">Błasiok et al.</a> for a restricted class of remappings.</p>
+    </details>
+
+    <p>The bit has to live somewhere if the interface supplies only today’s probability.
+      It could live in the original model. A separate process earns its place when the model
+      is frozen, labels arrive on a different schedule, or several users of the same forecast
+      need different decisions. <a href="./map.html?path=information">Follow the information question</a>.</p>
+
+    <h2>What would settle the argument?</h2>
+    <p>Save each forecast as issued. On later cases compare the original, a fixed revision,
+      a revision updated from past outcomes and, where possible, a refitted model with the
+      same information. A win over the first measures improvement. A win over the fixed
+      revision motivates checking which inputs or updates paid for it.</p>
+    <table class="tests">
+      <thead><tr><th>Proposal</th><th>How it can look good</th><th>What to compare</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="./map.html?path=relabel">Platt scaling</a></th>
+          <td>Predicting the base rate can give perfect calibration while discarding all ranking information.</td>
+          <td>Use held-out log or Brier loss against the original probabilities. A strictly increasing map leaves a fixed inspection ranking unchanged.</td></tr>
+        <tr><th scope="row"><a href="./map.html?path=coverage">Conformal intervals</a></th>
+          <td>Always returning the whole line meets a lower bound on coverage.</td>
+          <td>Compare width at comparable coverage, then inspect runs of misses. A fixed split needs one fitted cutoff. Feedback requires state.</td></tr>
+        <tr><th scope="row"><a href="./map.html?path=labels">Point outliers</a></th>
+          <td>Flagging a random 1% of cases meets an alarm quota. The quota says nothing about which cases to select.</td>
+          <td>For a specified density level, score volume and misses on fresh reference data. For labelled faults, measure power at a common false-alarm rate.</td></tr>
+        <tr><th scope="row"><a href="./map.html?path=alarm">Change alarms</a></th>
+          <td>Even independent 1% alarms hit a 500-reading episode with probability 1 − 0.99<sup>500</sup>, over 99%.</td>
+          <td>Fix the healthy process, change, reset policy and false-alarm budget. Count missed episodes and compare time to the first useful warning.</td></tr>
+      </tbody>
+    </table>
+
+    <p><a href="./bibliography.html#jobst2024">Jobst, Möller and Groß</a> give a particularly
+      clean comparison. They added an autoregression on standardized errors to a seasonal
+      temperature forecast correction. The gain in the continuous ranked probability score
+      over the seasonal correction alone fell from about 4% at 24 hours to 1% at 120 hours.
+      This measures what retaining the errors bought at each horizon.</p>
+
+    <h2>Where the order of operations matters</h2>
+    <p>Consider a forecaster that reports the correct distribution under healthy operation.
+      An operator wants to know whether the equipment has left that regime. Updating the
+      reference forecast until it fits a newly faulty machine can erase the evidence the
+      operator wants. A separate monitor can retain the healthy reference, accumulate
+      evidence and reset after an investigation while the operational forecaster adapts.</p>
+    <p><a href="./bibliography.html#moustakides1986">Moustakides (1986)</a> proves an
+      optimality result for a cumulative sum under a persistent change and a worst-case delay
+      criterion. <a href="./bibliography.html#moustakides2014">Moustakides (2014)</a>
+      gives conditions under which the current likelihood ratio alone suffices if the
+      alarm must come on the first affected observation. The objective decides how much
+      memory is useful. Software boundaries remain a design choice.</p>
+    <p>For <a href="./papers.html">timemachines</a>, one can replay exactly the same stream
+      of forecast errors through different alarm rules. The
+      <a href="./map.html?path=stream">telemetry studies</a> suggest how to test those
+      rules. The <a href="./map.html?path=densities">distribution studies</a> explain why
+      a uniform histogram alone cannot establish independence of successive surprises.</p>
+
+    <h2 id="recent">Recent papers</h2>
     <p class="subtitle">Recent papers close to what timemachines does: anomaly detection, calibrated
       p-values, conformal prediction and forecasting. Chosen and rated by
       <a href="https://paper.stream/about/rankings/">paper.stream</a>, and refreshed as new papers arrive.</p>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Annotated bibliography · Post-processing forecasts · timemachines</title>
+  <meta name="description" content="Search post-processing research by author, method, question or year. Download BibTeX for a single reference, the filtered results or the entire collection." />
+  <link rel="stylesheet" href="./academic.css" />
+  <link rel="stylesheet" href="./reading.css" />
+  <script defer src="./references.js"></script>
+  <script defer src="./reading.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/">timemachines</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/papers.html">Papers</a>
+        <a href="/literature.html">Literature</a>
+        <a href="/map.html">Map</a>
+        <a href="https://skaters.microprediction.org/heritage.html">Heritage</a>
+        <a href="https://skaters.microprediction.org/">skaters</a>
+        <a href="https://github.com/microprediction/timemachines">GitHub</a>
+        <a href="https://pypi.org/project/timemachines/">PyPI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="reading bibliography">
+    <nav class="trail" aria-label="Literature">
+      <a href="./literature.html">Post-processing forecasts</a>
+      <a href="./map.html">Literature map</a>
+      <a href="./postprocessing.bib" download>Download all BibTeX</a>
+    </nav>
+    <h1>Annotated bibliography</h1>
+    <p class="subtitle">Each entry links to the original work and explains what a second statistician could contribute. Export any selection as BibTeX.</p>
+    <noscript><p>For the interactive index, enable JavaScript. The <a href="./literature.html">reading guide</a> and
+      <a href="./postprocessing.bib">full bibliography</a> are available without it.</p></noscript>
+    <div class="tools" hidden>
+      <label>Topic<select id="filter"></select></label>
+      <label>Search<input id="query" type="search" placeholder="Author, method or year" /></label>
+      <button id="reset" type="button">Reset</button>
+      <button id="save" type="button">Export results</button>
+    </div>
+    <p id="count" role="status"></p>
+    <div id="route"></div>
+    <div id="papers"></div>
+  </main>
+</body>
+</html>
